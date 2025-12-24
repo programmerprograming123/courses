@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Take Quiz</title>
+    <style>
+        body {
+            background: #0f0f0f;
+            color: white;
+            font-family: system-ui;
+            padding: 30px;
+        }
+        
+        h1 {
+            text-align: center;
+        }
+        
+        #timer {
+            text-align: center;
+            font-size: 18px;
+            margin-bottom: 20px;
+            color: #ff8c1a;
+        }
+        
+        .question {
+            background: #1c1c1c;
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+        }
+        
+        .question p {
+            font-weight: bold;
+        }
+        
+        .options label {
+            display: block;
+            margin: 5px 0;
+        }
+        /* Friendly score UI */
+        
+        #scoreCard {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #ff8c1a;
+            color: #000;
+            padding: 30px 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        }
+        
+        #scoreCard h2 {
+            margin-bottom: 10px;
+        }
+        
+        #scoreCard button {
+            margin-top: 15px;
+            background: #fff;
+            color: #ff8c1a;
+            font-weight: bold;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        
+        #scoreCard button:hover {
+            background: #e6e6e6;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1 id="quizTitle"></h1>
+    <p id="timer"></p>
+    <form id="quizForm"></form>
+
+    <!-- Friendly Score Card -->
+    <div id="scoreCard">
+        <h2 id="scoreText"></h2>
+        <p id="scoreMessage"></p>
+        <button onclick="closeScore()">Close</button>
+    </div>
+
+    <script>
+        if (sessionStorage.getItem("studentName") == null) {
+            window.location.href = "signIn.html";
+        }
+        // Get student name
+        const studentName = sessionStorage.getItem("studentName") || "Student";
+
+        // Load the quiz
+        const quizId = Number(localStorage.getItem("currentQuiz"));
+        const quizzes = JSON.parse(localStorage.getItem("quizzes")) || [];
+        const quiz = quizzes.find(q => q.id === quizId);
+
+        if (!quiz) {
+            alert("Quiz not found!");
+            window.location.href = "index.html";
+        }
+
+        document.getElementById("quizTitle").textContent = quiz.title;
+
+        const form = document.getElementById("quizForm");
+
+        // Render questions
+        quiz.questions.forEach((q, i) => {
+                    const div = document.createElement("div");
+                    div.className = "question";
+                    div.innerHTML = `
+        <p>${i + 1}. ${q.question}</p>
+        <div class="options">
+            ${q.options.map((o, j) => `
+                <label>
+                    <input type="radio" name="q${i}" value="${j}">
+                    ${o}
+                </label>
+            `).join("")}
+        </div>
+    `;
+    form.appendChild(div);
+});
+
+// Timer
+let time = quiz.time * 60; // convert minutes to seconds
+const timerEl = document.getElementById("timer");
+
+const interval = setInterval(() => {
+    if(time <= 0){
+        clearInterval(interval);
+        showScore();
+        return;
+    }
+    const minutes = Math.floor(time / 60);
+    const seconds = time % 60;
+    timerEl.textContent = `Time Remaining: ${minutes}:${seconds < 10 ? '0' + seconds : seconds}`;
+    time--;
+}, 1000);
+
+// Auto calculate score
+function showScore(){
+    let score = 0;
+    quiz.questions.forEach((q, i) => {
+        const answer = document.querySelector(`input[name="q${i}"]:checked`);
+        if(answer && answer.value == q.correct){
+            score++;
+        }
+    });
+
+    const scoreCard = document.getElementById("scoreCard");
+    const scoreText = document.getElementById("scoreText");
+    const scoreMessage = document.getElementById("scoreMessage");
+
+    scoreCard.style.display = "block";
+    scoreText.textContent = `You scored ${score} out of ${quiz.questions.length}`;
+
+    const percent = (score / quiz.questions.length) * 100;
+
+    if(percent === 100){
+        scoreMessage.textContent = `Perfect, ${studentName}! You're a quiz master!`;
+    } else if(percent >= 70){
+        scoreMessage.textContent = `Great job, ${studentName}! Keep it up!`;
+    } else if(percent >= 40){
+        scoreMessage.textContent = `Not bad, ${studentName}, but you can do better!`;
+    } else {
+        scoreMessage.textContent = `Don't worry, ${studentName}! Try again to improve!`;
+    }
+}
+
+function closeScore(){
+    document.getElementById("scoreCard").style.display = "none";
+    window.location.href = "index.html";
+}
+    </script>
+
+</body>
+
+</html>

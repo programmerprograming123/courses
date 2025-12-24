@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+    <style>
+        body {
+            background: #0f0f0f;
+            color: white;
+            font-family: system-ui;
+            padding: 25px
+        }
+        
+        button {
+            background: #ff8c1a;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer
+        }
+        
+        .card {
+            background: #1c1c1c;
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 15px
+        }
+        
+        .actions button {
+            margin-right: 6px
+        }
+    </style>
+</head>
+
+<body>
+
+    <script>
+        if (sessionStorage.getItem("isAdmin") !== "true") {
+            window.location.href = "admin-login.html";
+        }
+    </script>
+
+    <h1>Admin Dashboard</h1>
+
+    <button onclick="newQuiz()">➕ Create New Quiz</button>
+    <button onclick="Logout()">Logout</button>
+
+    <div id="list"></div>
+
+    <script>
+        let quizzes = JSON.parse(localStorage.getItem("quizzes")) || [];
+        const list = document.getElementById("list");
+
+        function render() {
+            list.innerHTML = "";
+            quizzes.forEach((q, i) => {
+                const d = document.createElement("div");
+                d.className = "card";
+                d.innerHTML = `
+            <h3>${q.title}</h3>
+            <p>${q.questions.length} questions • ${q.time} min</p>
+            <div class="actions">
+                <button onclick="editQuiz(${i})">Edit</button>
+                <button onclick="delQuiz(${i})">Delete</button>
+            </div>
+        `;
+                list.appendChild(d);
+            });
+        }
+        render();
+
+        function newQuiz() {
+            localStorage.removeItem("editIndex");
+            window.location.href = "quiz-editor.html";
+        }
+
+        function editQuiz(i) {
+            localStorage.setItem("editIndex", i);
+            window.location.href = "quiz-editor.html";
+        }
+
+        function delQuiz(i) {
+            if (confirm("Delete quiz?")) {
+                quizzes.splice(i, 1);
+                localStorage.setItem("quizzes", JSON.stringify(quizzes));
+                render();
+            }
+        }
+
+        function Logout() {
+            if (confirm("Are you sure you want to logout?")) {
+                sessionStorage.removeItem("isAdmin");
+                sessionStorage.removeItem("studentName");
+                window.location.href = "signIn.html";
+            }
+
+        }
+    </script>
+
+</body>
+
+</html>

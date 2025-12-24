@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Login</title>
+
+    <style>
+        body {
+            background: #0f0f0f;
+            color: white;
+            font-family: system-ui;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        
+        .card {
+            background: #1c1c1c;
+            padding: 30px;
+            border-radius: 18px;
+            width: 320px;
+        }
+        
+        input,
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 12px;
+            border-radius: 10px;
+            border: none;
+        }
+        
+        input {
+            background: #121212;
+            color: white;
+        }
+        
+        button {
+            background: #ff8c1a;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .error {
+            color: #ff4d4d;
+            font-size: 13px;
+            display: none;
+            margin-top: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="card">
+        <h2>Admin Access</h2>
+
+        <input id="email" type="email" placeholder="Admin Email">
+        <input id="password" type="password" placeholder="Password">
+
+        <div class="error" id="error">Access denied</div>
+
+        <button onclick="login()">Continue</button>
+    </div>
+
+    <script>
+        const ADMIN_EMAIL = "testing@gmail.com";
+        const ADMIN_PASSWORD = "test";
+
+        function login() {
+            const e = email.value.trim();
+            const p = password.value;
+
+            if (e === ADMIN_EMAIL && p === ADMIN_PASSWORD) {
+                sessionStorage.setItem("isAdmin", "true");
+                window.location.href = "quiz-builder.html";
+            } else {
+                document.getElementById("error").style.display = "block";
+            }
+        }
+    </script>
+
+</body>
+
+</html>

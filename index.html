@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Quizzes</title>
+
+    <style>
+        body {
+            background: #0f0f0f;
+            color: white;
+            font-family: system-ui;
+            padding: 30px;
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 10px;
+            background: #ff8c1a;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .card {
+            background: #1c1c1c;
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Available Quizzes</h1>
+        <div>
+
+            <button onclick="openAdmin()" id="AdmSB">Log In to an admin account</button>
+            <button onclick="studentSignIn()" id="signInB">Student Sign In</button>
+            <button onclick="logOut()" id="logOutB">Log Out</button>
+
+        </div>
+    </header>
+
+    <div id="quizList"></div>
+
+
+    <script>
+        const studentName = sessionStorage.getItem("studentName") || "Student";
+
+        if (sessionStorage.getItem("studentName") == null) {
+            window.location.href = "signIn.html";
+        }
+
+        function logOut() {
+            sessionStorage.removeItem("studentName");
+            window.location.href = "index.html";
+        }
+
+
+        if (sessionStorage.getItem("studentName") !== null) {
+            document.getElementById("signInB").disabled = true;
+
+
+        }
+
+        // Admin button
+        function openAdmin() {
+            window.location.href = "admin-login.html";
+        }
+
+        // Student Sign In button
+        function studentSignIn() {
+            window.location.href = "signIn.html";
+        }
+
+        // Load quizzes
+        const quizzes = JSON.parse(localStorage.getItem("quizzes")) || [];
+        const list = document.getElementById("quizList");
+
+        if (quizzes.length === 0) {
+            list.innerHTML = "<p>No quizzes available</p>";
+        }
+
+        quizzes.forEach(q => {
+            const d = document.createElement("div");
+            d.className = "card";
+            d.innerHTML = `
+        <h3>${q.title}</h3>
+        <p>Time: ${q.time} minutes</p>
+        <button onclick="startQuiz(${q.id})">Start Quiz</button>
+        <button id="delete" onclick="openAdmin()">Delete</button>
+    `;
+
+
+
+            list.appendChild(d);
+        });
+
+        function startQuiz(id) {
+            localStorage.setItem("currentQuiz", id);
+            window.location.href = "take-quiz.html";
+        }
+    </script>
+
+</body>
+
+</html>

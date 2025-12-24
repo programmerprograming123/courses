@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Quiz Builder</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            background: #f5f6fa;
+            font-family: system-ui;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+        
+        header {
+            background: #ff8c1a;
+            padding: 20px;
+            border-radius: 14px;
+            color: white;
+            margin-bottom: 20px;
+        }
+        
+        header h1 {
+            margin: 0;
+        }
+        
+        .section {
+            background: white;
+            padding: 20px;
+            border-radius: 14px;
+            margin-bottom: 20px;
+        }
+        
+        label {
+            font-weight: 600;
+            margin-top: 10px;
+            display: block;
+        }
+        
+        input,
+        select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+        
+        .question-card {
+            background: #f9f9f9;
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 15px;
+            border-left: 5px solid #ff8c1a;
+        }
+        
+        .question-title {
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        button {
+            background: #ff8c1a;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+        
+        button.secondary {
+            background: #444;
+        }
+        
+        .footer-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+
+<body>
+
+    <script>
+        if (sessionStorage.getItem("isAdmin") !== "true") {
+            window.location.href = "admin-login.html";
+        }
+    </script>
+
+    <div class="container">
+
+        <header>
+            <h1 id="mode">Create Quiz</h1>
+            <p>Build your quiz by adding questions and answers</p>
+        </header>
+
+        <div class="section">
+            <label>Quiz Title</label>
+            <input id="title" placeholder="e.g. Fire Safety Exam">
+
+            <label>Time Limit (minutes)</label>
+            <input id="time" type="number" min="1" value="5">
+        </div>
+
+        <div class="section">
+            <h2>Questions</h2>
+            <div id="questions"></div>
+
+            <button onclick="addQuestion()">➕ Add Question</button>
+        </div>
+
+        <div class="section footer-actions">
+            <button onclick="saveQuiz()">💾 Save Quiz</button>
+            <button class="secondary" onclick="window.location.href='quiz-builder.html'">Cancel</button>
+        </div>
+
+    </div>
+
+    <script>
+        let quizzes = JSON.parse(localStorage.getItem("quizzes")) || [];
+        let editIndex = localStorage.getItem("editIndex");
+
+        let quiz = {
+            id: Date.now(),
+            title: "",
+            time: 0,
+            questions: []
+        };
+
+        if (editIndex !== null) {
+            quiz = quizzes[editIndex];
+            document.getElementById("mode").innerText = "Edit Quiz";
+            document.getElementById("title").value = quiz.title;
+            document.getElementById("time").value = quiz.time;
+            quiz.questions.forEach(addQuestionUI);
+        }
+
+        function addQuestion() {
+            const q = {
+                question: "",
+                options: ["", "", "", ""],
+                correct: 0
+            };
+            quiz.questions.push(q);
+            addQuestionUI(q);
+        }
+
+        function addQuestionUI(q) {
+            const i = quiz.questions.indexOf(q);
+            const div = document.createElement("div");
+            div.className = "question-card";
+
+            div.innerHTML = `
+        <div class="question-title">Question ${i+1}</div>
+
+        <label>Question</label>
+        <input oninput="quiz.questions[${i}].question=this.value">
+
+        <label>Options</label>
+        <div class="options">
+            <input placeholder="Option 1" oninput="quiz.questions[${i}].options[0]=this.value">
+            <input placeholder="Option 2" oninput="quiz.questions[${i}].options[1]=this.value">
+            <input placeholder="Option 3" oninput="quiz.questions[${i}].options[2]=this.value">
+            <input placeholder="Option 4" oninput="quiz.questions[${i}].options[3]=this.value">
+        </div>
+
+        <label>Correct Answer</label>
+        <select onchange="quiz.questions[${i}].correct=this.value">
+            <option value="0">Option 1</option>
+            <option value="1">Option 2</option>
+            <option value="2">Option 3</option>
+            <option value="3">Option 4</option>
+        </select>
+    `;
+
+            document.getElementById("questions").appendChild(div);
+        }
+
+        function saveQuiz() {
+            quiz.title = document.getElementById("title").value.trim();
+            quiz.time = document.getElementById("time").value;
+
+            if (!quiz.title || quiz.questions.length === 0) {
+                alert("Please add a title and at least one question.");
+                return;
+            }
+
+            if (editIndex !== null) {
+                quizzes[editIndex] = quiz;
+            } else {
+                quizzes.push(quiz);
+            }
+
+            localStorage.setItem("quizzes", JSON.stringify(quizzes));
+            window.location.href = "quiz-builder.html";
+        }
+    </script>
+
+</body>
+
+</html>
